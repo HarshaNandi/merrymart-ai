@@ -35,10 +35,20 @@ cd frontend
 npm install
 npm run dev
 ```
-Visit http://localhost:5173.
+Open the **Local** URL printed by Vite on the computer running both terminals. By default, the storefront is http://localhost:5173/ and the FastAPI backend is http://localhost:8000/. The backend home links to the storefront, API documentation, and health check; it does not start React.
+
+If the storefront will not open, keep the frontend terminal running and check for an npm or Vite error. If the page opens but products do not load, first check http://localhost:8000/api/health, then make sure the backend's `CORS_ORIGINS` includes the storefront's exact origin (including its port). Restart the backend if you edit `backend/.env`. If the backend is on a different address, set `VITE_API_URL` in `frontend/.env.local` and restart Vite.
 
 ## AI configuration
 Without `OPENAI_API_KEY`, recommendations use product metadata, keyword relevance, recipient intent, interest matching and price ceilings. Set `OPENAI_API_KEY` in `backend/.env` to enable optional LLM-written catalogue-grounded recommendations. The API key is never sent to the browser. If the LLM service fails, the fallback remains operational.
+
+## Hackathon demo: AI Gift Bundles
+1. Open **AI Gift Bundles** and click **Try the sample prompt**, or type: “Christmas gifts for my parents under ₹3,200. Dad loves tech, Mom likes candles. No skincare.”
+2. Check who each item is for, why it fits, the total, and how much budget is left.
+3. Ask “Swap Mom’s gift for something cheaper,” or click **Find cheaper** on her gift. Dad’s gift stays in place.
+4. Sign in and use **Add bundle to bag**. The server checks current stock and prices again before adding any gifts.
+
+With `OPENAI_API_KEY` set in `backend/.env`, the model interprets recipients, interests, budgets, exclusions and swap requests; it does not control prices, stock, or the cart. The UI labels AI interpretation separately from the built-in catalogue demo mode, which works with an empty key or if the model call fails. Restart the backend after changing its configuration. Use a test key with appropriate limits before a live demo; never commit the key.
 
 ## Admin setup
 Register a normal user in the frontend. Stop the backend, then from the `backend` folder run:
