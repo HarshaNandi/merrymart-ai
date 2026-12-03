@@ -35,7 +35,9 @@ cd frontend
 npm install
 npm run dev
 ```
-Visit http://localhost:5173.
+Open the **Local** URL printed by Vite on the computer running both terminals. By default, the storefront is http://localhost:5173/ and the FastAPI backend is http://localhost:8000/. The backend home links to the storefront, API documentation, and health check; it does not start React.
+
+If the storefront will not open, keep the frontend terminal running and check for an npm or Vite error. If the page opens but products do not load, first check http://localhost:8000/api/health, then make sure the backend's `CORS_ORIGINS` includes the storefront's exact origin (including its port). Restart the backend if you edit `backend/.env`. If the backend is on a different address, set `VITE_API_URL` in `frontend/.env.local` and restart Vite.
 
 ## AI configuration
 Without `OPENAI_API_KEY`, recommendations use product metadata, keyword relevance, recipient intent, interest matching and price ceilings. Set `OPENAI_API_KEY` in `backend/.env` to enable optional LLM-written catalogue-grounded recommendations. The API key is never sent to the browser. If the LLM service fails, the fallback remains operational.

@@ -4,6 +4,7 @@ from typing import Optional
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends, HTTPException, Header, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import create_engine, Column, Integer, String, Float, ForeignKey, DateTime, UniqueConstraint, Boolean, func
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker, Session
@@ -69,7 +70,25 @@ async def lifespan(app):
  with SessionLocal() as db:seed(db)
  yield
 app=FastAPI(title='MerryMart AI API',lifespan=lifespan)
-app.add_middleware(CORSMiddleware,allow_origins=os.getenv('CORS_ORIGINS','http://localhost:5173').split(','),allow_credentials=True,allow_methods=['*'],allow_headers=['*'])
+app.add_middleware(CORSMiddleware,allow_origins=[origin.strip() for origin in os.getenv('CORS_ORIGINS','http://localhost:5173,http://127.0.0.1:5173').split(',') if origin.strip()],allow_credentials=True,allow_methods=['*'],allow_headers=['*'])
+@app.get('/', response_class=HTMLResponse, include_in_schema=False)
+def api_home():
+ return """<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MerryMart AI API</title>
+<main>
+<h1>MerryMart AI API</h1>
+<p>This address runs the backend. The storefront runs separately.</p>
+<p><a href="http://localhost:5173/">Open the local MerryMart storefront</a></p>
+<p>If the storefront is not running, open another terminal, enter the
+<code>frontend</code> folder, and run <code>npm install</code> then
+<code>npm run dev</code>. Open the Local URL printed by Vite.</p>
+<p><a href="/docs">API documentation</a> · <a href="/api/health">API health</a></p>
+</main>
+</html>"""
+
 def db_session():
  db=SessionLocal()
  try:yield db
