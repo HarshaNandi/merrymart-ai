@@ -12,6 +12,7 @@ from jose import jwt, JWTError
 from passlib.context import CryptContext
 from dotenv import load_dotenv
 import httpx
+from gift_bundles import BundleRequest, CartBundle, build_bundle, interpret, paise
 load_dotenv()
 DATABASE_URL=os.getenv('DATABASE_URL','sqlite:///./merrymart.db')
 engine=create_engine(DATABASE_URL,connect_args={'check_same_thread':False} if DATABASE_URL.startswith('sqlite') else {})
@@ -150,6 +151,23 @@ def set_cart(pid:int,data:Quantity,u:User=Depends(auth),db:Session=Depends(db_se
  elif i:i.quantity=data.quantity
  else:db.add(CartItem(user_id=u.id,product_id=pid,quantity=data.quantity))
  db.commit();return {'ok':True}
+@app.post('/api/cart/bundle')
+def add_gift_bundle(data: CartBundle, u: User = Depends(auth), db: Session = Depends(db_session)):
+ ids=set(data.product_ids)
+ if len(ids)!=len(data.product_ids):
+  raise HTTPException(422,'Choose distinct gifts for the bundle.')
+ products={p.id:p for p in db.query(Product).filter(Product.id.in_(ids)).all()}
+ existing={i.product_id:i for i in db.query(CartItem).filter(CartItem.user_id==u.id,CartItem.product_id.in_(ids)).all()}
+ if len(products)!=len(ids) or any(p.stock<=(existing[pid].quantity if pid in existing else 0) or (pid in existing and existing[pid].quantity>=99) for pid,p in products.items()):
+  raise HTTPException(409,'A gift is no longer available in that quantity. Rebuild your bundle.')
+ if sum(paise(p.price) for p in products.values())>data.budget*100:
+  raise HTTPException(409,'Prices changed and the bundle is over budget. Rebuild your bundle.')
+ for pid in data.product_ids:
+  if pid in existing:existing[pid].quantity+=1
+  else:db.add(CartItem(user_id=u.id,product_id=pid,quantity=1))
+ db.commit()
+ return cart(u,db)
+
 @app.get('/api/wishlist')
 def wishlist(u:User=Depends(auth),db:Session=Depends(db_session)):return [w.product_id for w in db.query(Wishlist).filter_by(user_id=u.id).all()]
 @app.post('/api/wishlist/{pid}')
@@ -211,6 +229,12 @@ async def ai_recommend(data:RecommendIn,db:Session=Depends(db_session)):
     response=await client.post('https://api.openai.com/v1/chat/completions',headers={'Authorization':f'Bearer {key}'},json={'model':os.getenv('OPENAI_MODEL','gpt-4o-mini'),'temperature':0.5,'max_tokens':180,'messages':[{'role':'system','content':'You are MerryMart AI. Briefly recommend ONLY products from the supplied catalogue in a warm useful way. Never invent products, prices, or stock.'},{'role':'user','content':json.dumps({'request':data.model_dump(),'catalogue':result['products']})}]});response.raise_for_status();result['reply']=response.json()['choices'][0]['message']['content'];result['mode']='llm'
   except Exception:pass
  return result
+@app.post('/api/ai/bundle')
+async def gift_bundle(data: BundleRequest, db: Session = Depends(db_session)):
+ intent, mode = await interpret(data.message, data.previous_plan)
+ live = db.query(Product).join(Category).all()
+ return build_bundle(data, intent, [product_out(p) for p in live], mode)
+
 @app.get('/api/admin/stats')
 def stats(u:User=Depends(admin),db:Session=Depends(db_session)):return {'products':db.query(Product).count(),'orders':db.query(Order).count(),'customers':db.query(User).filter_by(is_admin=False).count(),'revenue':round(db.query(func.coalesce(func.sum(Order.total),0)).scalar(),2)}
 class ProductIn(BaseModel):name:str=Field(min_length=2);description:str='';category_id:int;price:float=Field(gt=0);original_price:float=Field(gt=0);stock:int=Field(ge=0);rating:float=Field(ge=0,le=5,default=4.5);image:str='';featured:bool=False
