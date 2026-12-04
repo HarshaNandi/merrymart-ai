@@ -224,3 +224,101 @@ def order_status(oid:int,data:StatusIn,u:User=Depends(admin),db:Session=Depends(
  o.status=data.status;db.commit();return {'ok':True}
 @app.get('/api/health')
 def health():return {'status':'ok'}
+
+
+# --- Gift Concierge: grounded multi-product gift planning ---
+from itertools import combinations
+class GiftPlanRequest(BaseModel):
+ recipient:str=Field(min_length=2,max_length=60)
+ budget:int=Field(ge=200,le=200000)
+ interests:str=Field(default='',max_length=180)
+ vibe:str=Field(default='Thoughtful',max_length=40)
+ occasion:str=Field(default='Christmas',max_length=70)
+ include_note:bool=True
+
+def build_gift_plans(request:GiftPlanRequest,db:Session):
+    available=db.query(Product).join(Category).filter(Product.stock>0,Product.price<=request.budget).all()
+    phrase=f'{request.recipient} {request.interests} {request.vibe}'.lower()
+    terms=set(re.findall(r'[a-z]{3,}',phrase))
+    mappings={
+      'tech':('electronics','headphones','watch','speaker','projector'),
+      'gamer':('games','toys','speaker','projector'),
+      'child':('toys','blocks','game','chocolate'),
+      'kid':('toys','blocks','game','chocolate'),
+      'mother':('beauty','home','skincare','candle','hamper'),
+      'mom':('beauty','home','skincare','candle','hamper'),
+      'father':('electronics','wallet','speaker','watch'),
+      'dad':('electronics','wallet','speaker','watch'),
+      'parent':('home','candle','skincare','hamper','frame'),
+      'partner':('pendant','fashion','jacket','candle'),
+      'friend':('accessories','gift','speaker','wallet'),
+      'cozy':('sweater','scarf','candle','chocolate','home'),
+      'creative':('blocks','frame','games','decoration'),
+      'style':('fashion','accessories','jacket','pendant','wallet'),
+      'self':('beauty','skincare','makeup','candle'),
+      'festive':('christmas','gifts','lights','wreath','hamper'),
+    }
+    for word,additions in mappings.items():
+        if word in phrase:terms.update(additions)
+    def fit(p):
+        corpus=(p.name+' '+p.category.name+' '+p.description).lower()
+        matching=[t for t in terms if t in corpus]
+        return len(matching)*3 + p.rating*2 + p.sales/30
+    ranked=sorted(available,key=fit,reverse=True)[:18]
+    candidates=[]
+    for size in range(1,min(3,len(ranked))+1):
+        for combo in combinations(ranked,size):
+            cost=sum(p.price for p in combo)
+            if cost>request.budget:continue
+            categories={p.category.name for p in combo}
+            value=sum(fit(p) for p in combo)
+            variety=(len(categories)-1)*3
+            utilization=cost/request.budget
+            rating=sum(p.rating for p in combo)/len(combo)
+            score=value+variety+utilization*9+rating+size*2
+            candidates.append((score,cost,combo))
+    candidates.sort(key=lambda x:(-x[0],-x[1]))
+    chosen=[]
+    for score,cost,combo in candidates:
+        ids={p.id for p in combo}
+        if any(ids=={p.id for p in existing[2]} or len(ids.intersection({p.id for p in existing[2]}))>=min(len(ids),len(existing[2])) for existing in chosen):
+            continue
+        chosen.append((score,cost,combo))
+        if len(chosen)==3:break
+    if not chosen:return {'plans':[],'reply':'No in-stock gifts match this budget. Try a higher budget.','note':'','mode':'catalogue'}
+    labels=['Best Match','Most Memorable','Smart Value']
+    plans=[]
+    for idx,(_,cost,combo) in enumerate(chosen):
+        names=', '.join(p.name for p in combo)
+        plans.append({
+            'title':labels[idx], 'products':[product_out(p) for p in combo],
+            'total':round(cost,2),'remaining':round(request.budget-cost,2),
+            'savings':round(sum(p.original_price-p.price for p in combo),2),
+            'why':f'Great for {request.recipient}: {names}. Selected from in-stock products for your {request.vibe.lower()} gifting style and within your budget.',
+            'items_count':len(combo),
+        })
+    note=f'Merry Christmas! I chose this with you in mind. Hope it brings a little extra joy to your holidays. ❤️'
+    mode='catalogue'
+    key=os.getenv('OPENAI_API_KEY')
+    if key and request.include_note:
+        try:
+            # The model only writes the note; prices and product picks remain database-controlled.
+            prompt={'recipient':request.recipient,'vibe':request.vibe,'interests':request.interests,'occasion':request.occasion,
+                    'selected_products':[p.name for p in chosen[0][2]]}
+            with httpx.Client(timeout=10) as client:
+                response=client.post('https://api.openai.com/v1/chat/completions',
+                    headers={'Authorization':f'Bearer {key}'},
+                    json={'model':os.getenv('OPENAI_MODEL','gpt-4o-mini'),'temperature':0.7,'max_tokens':110,
+                          'messages':[{'role':'system','content':'Write a warm gift-card note of 1-3 sentences using only the given context. No prices, no claims of purchases, no invented details. Return only the note.'},
+                                      {'role':'user','content':json.dumps(prompt)}]})
+                response.raise_for_status()
+                note=response.json()['choices'][0]['message']['content'].strip()[:500]
+                mode='llm-enhanced'
+        except Exception:
+            pass
+    return {'plans':plans,'reply':f'Found {len(plans)} gift bundles for {request.recipient} under ₹{request.budget:,}. All prices and availability come from the live catalogue.',
+            'note':note,'mode':mode}
+
+@app.post('/api/ai/gift-plans')
+def gift_plans(request:GiftPlanRequest,db:Session=Depends(db_session)):
+    return build_gift_plans(request,db)
