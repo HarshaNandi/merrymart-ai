@@ -66,7 +66,9 @@ def seed(db):
 @asynccontextmanager
 async def lifespan(app):
  Base.metadata.create_all(engine)
- with SessionLocal() as db:seed(db)
+ with SessionLocal() as db:
+  seed(db)
+  seed_bonus_products(db)
  yield
 app=FastAPI(title='MerryMart AI API',lifespan=lifespan)
 app.add_middleware(CORSMiddleware,allow_origins=os.getenv('CORS_ORIGINS','http://localhost:5173').split(','),allow_credentials=True,allow_methods=['*'],allow_headers=['*'])
@@ -322,3 +324,43 @@ def build_gift_plans(request:GiftPlanRequest,db:Session):
 @app.post('/api/ai/gift-plans')
 def gift_plans(request:GiftPlanRequest,db:Session=Depends(db_session)):
     return build_gift_plans(request,db)
+
+
+# Extra seed items for the shopping showcase (idempotent for existing installations).
+BONUS_PRODUCTS = [
+ ('RGB Gaming Keyboard',0,1899,2999,4.7, '1527814050087-3793815479db'),
+ ('Wireless Gaming Mouse',0,1199,1999,4.6, '1527814050087-3793815479db'),
+ ('USB-C Power Bank 20000mAh',0,1699,2799,4.7, '1609091839311-d5365f9ff1c5'),
+ ('Instant Photo Camera',0,4499,6999,4.8, '1526170375885-4d8ecf77b99f'),
+ ('Oversized Winter Hoodie',1,1399,2499,4.6, '1556821840-3a63f95609a7'),
+ ('Christmas Pajama Set',1,1199,2199,4.8, '1503342217505-b0a15ec3261c'),
+ ('Designer Crossbody Bag',1,1899,3499,4.7, '1548036328-c9fa89d128fa'),
+ ('Festive Table Runner',2,749,1499,4.7, '1494438639946-1ebd1d20bf85'),
+ ('Mini Desk Plant Set',2,649,1299,4.8, '1416879595882-3373a0480b5b'),
+ ('Galaxy Night Light',2,1099,1999,4.8, '1507473885765-e6ed057f782c'),
+ ('STEM Robot Builder Kit',3,2799,4299,4.8, '1581092160562-40aa08e78837'),
+ ('Strategy Card Game',3,599,999,4.6, '1610890716171-6b1bb98ffd09'),
+ ('Kids Art Supply Set',3,999,1899,4.7, '1513364776144-60967b0f800f'),
+ ('Bath & Body Relaxation Kit',4,1299,2299,4.7, '1556228578-0d85b1a4d571'),
+ ('Hydrating Face Mask Collection',4,699,1199,4.6, '1570172619644-dfd03ed5d881'),
+ ('Chocolate Assortment Gift Box',5,899,1599,4.9, '1548907040-4d42b64e12f3'),
+ ('Personalized Christmas Mug',5,549,999,4.7, '1514228742587-6b1558fcca3d'),
+ ('Festive Knit Beanie',6,499,899,4.6, '1521369909029-2afed882baee'),
+ ('Classic Sunglasses',6,1199,2199,4.7, '1511499767150-a48a237f0083'),
+ ('Travel Organizer Pouch',6,799,1399,4.6, '1553062407-98eeb64c6a62'),
+]
+def seed_bonus_products(db):
+    categories={c.name:c.id for c in db.query(Category).all()}
+    existing={name for (name,) in db.query(Product.name).all()}
+    for name,cat,price,original,rating,photo in BONUS_PRODUCTS:
+        if name in existing or CAT[cat] not in categories:
+            continue
+        db.add(Product(name=name,
+            description=f'{name} — a handpicked seasonal favourite, ready to make Christmas gifting memorable.',
+            category_id=categories[CAT[cat]],price=price,original_price=original,
+            rating=rating,stock=24,featured=(cat in (0,2,5)),sales=15,
+            image=f'https://images.unsplash.com/photo-{photo}?w=700&q=80'))
+    db.commit()
+
+from shopping import router as shopping_router
+app.include_router(shopping_router)
