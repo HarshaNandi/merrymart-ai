@@ -223,6 +223,8 @@ def order_status(oid:int,data:StatusIn,u:User=Depends(admin),db:Session=Depends(
  o=db.get(Order,oid)
  if not o:raise HTTPException(404,'Order not found')
  if data.status not in ('confirmed','packed','shipped','delivered','cancelled'):raise HTTPException(400,'Invalid status')
+ if o.status=='awaiting_payment' and data.status!='cancelled':
+  raise HTTPException(409,'QR order payment is unverified. Fulfillment is blocked until a verified payment gateway is integrated.')
  o.status=data.status;db.commit();return {'ok':True}
 @app.get('/api/health')
 def health():return {'status':'ok'}
