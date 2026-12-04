@@ -35,7 +35,7 @@ def test_invalid_discount_rejected():
 def test_demo_qr_encoded_as_png():
     image=qr_data_uri('MERRY-MART-DEMO|NO_PAYMENT')
     assert image.startswith('data:image/png;base64,')
-    assert base64.b64decode(image.split(',',1)[1]).startswith(b'\\x89PNG'.decode('unicode_escape').encode('latin1'))
+    assert base64.b64decode(image.split(',',1)[1]).startswith(bytes([137,80,78,71]))
 
 def test_shipping_validation():
     checkout=CheckoutInput(name='Demo User',address='24 Main Street',city='Kolkata',pincode='700001',payment_method='qr')
