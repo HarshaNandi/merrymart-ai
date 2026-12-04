@@ -14,7 +14,6 @@ router = APIRouter(prefix="/api", tags=["budget-guardian"])
 class GuardianRequest(BaseModel):
     budget: float = Field(gt=0, le=1000000)
     minimum_rating: float = Field(default=3.5, ge=0, le=5)
-    allow_other_categories: bool = False
 
 class SwapRequest(BaseModel):
     old_product_id: int = Field(gt=0)
@@ -46,7 +45,7 @@ def analyze_budget(db, uid, payload:GuardianRequest):
             if candidate.price>=original.price or candidate.stock<item.quantity:
                 continue
             same_category=(candidate.category_id==original.category_id)
-            if not same_category and not payload.allow_other_categories:
+            if not same_category:
                 continue
             savings=round((original.price-candidate.price)*item.quantity,2)
             overlap=len(original_words & set(candidate.name.lower().split()))
