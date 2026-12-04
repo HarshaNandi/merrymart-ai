@@ -366,3 +366,6 @@ def seed_bonus_products(db):
 
 from shopping import router as shopping_router
 app.include_router(shopping_router)
+
+from budget_guardian import router as guardian_router
+app.include_router(guardian_router)
