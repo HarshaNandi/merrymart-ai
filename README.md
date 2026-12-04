@@ -90,3 +90,21 @@ For the showcase demo choose QR in checkout, create an order, and scan the gener
 After `git pull`, install the new Python dependency using `.\\.venv\\Scripts\\python.exe -m pip install -r requirements.txt` (PowerShell from `backend`). Restart both servers. All schema changes are additive and tables are created automatically on startup.
 
 Known limitations: SQLite stock updates are sufficient for a local single-user hackathon demonstration, not high-concurrency production. QR orders reserve stock without an automatic expiry/release mechanism. The checkout AI advice is deterministic and catalogue-grounded, not LLM generated. Existing legacy COD orders use the original checkout endpoint; new orders created in the upgraded UI use the new route.
+
+
+## AI Budget Guardian — real-world shopping problem
+
+**Problem:** Festive shoppers routinely overrun their gift budgets or accept irrelevant low-quality substitutes. A transparent shopping assistant should find savings without changing the cart unexpectedly.
+
+**Solution:** Open **Cart → AI Budget Guardian**. Enter the maximum spending budget and a minimum acceptable product rating. The assistant:
+1. Calculates how far the saved cart exceeds the budget based on authoritative backend prices.
+2. Suggests cheaper, *in-stock alternatives from the same category* with ratings and explainable savings.
+3. Calculates potential savings and estimated cart total if all suggested swaps are approved.
+4. Lets you approve alternatives **one at a time**. The backend rechecks ownership, stock, category and price before modifying a cart item, preserving quantities.
+5. Works without an API key. This is intentionally **catalogue-grounded decision support**, not a pretend LLM.
+
+**API:** `POST /api/ai/budget-guardian` takes `{"budget":2500,"minimum_rating":3.5}` (requires bearer login). `POST /api/cart/swap` takes `{"old_product_id":1,"new_product_id":3}` and requires bearer login. Totals returned here are estimates before coupons; only `POST /api/checkout/quote` calculates the payable amount.
+
+**Test:** `cd backend && pytest -q` (includes `test_budget_guardian.py`). Demo: register, add Wireless Noise-Cancelling Headphones, open cart, choose budget ₹2,000, click Analyze, review alternatives and approve a same-category cheaper swap.
+
+**Limitations:** This is a deterministic recommendation and matching algorithm based on available products. It is not a learned preference model. With a small catalogue some categories might lack a cheaper replacement. A user must explicitly approve each substitution. Production use should add database concurrency controls and full integration tests.
