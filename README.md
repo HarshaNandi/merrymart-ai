@@ -73,3 +73,20 @@ After pulling the latest code, restart the backend and frontend servers. Run `py
 
 **Honest limitations:** Recommendations are explainable rule-based ranking and bundle optimization; the optional LLM currently enhances the gift-card message, not product selection. The feature is not yet verified against a running installation or production environment. Product inventory remains locally simulated.
 
+
+## Shopping system, AI checkout and QR generation
+
+The storefront now includes **40 seeded products** across seven categories. Startup seeds the 20 additional products only if they are missing, without deleting existing products or orders. The cart is persisted per authenticated user with stock validation. Coupon code `MERRY10` is computed on the server.
+
+The new checkout route is `POST /api/checkout/place` with shipping details, `coupon` and `payment_method` set to `cod` or `qr`. Other new routes:
+- `POST /api/checkout/quote`: authenticated, authoritative subtotal, discount and total
+- `GET /api/checkout/ai-advice`: catalogue-grounded cart tips and optional add-ons
+- `GET /api/checkout/payment/{order_id}`: authenticated QR/status lookup for the order owner
+
+**QR is not a payment gateway.** By default the code embeds an unmistakable demo-only payload, which cannot transfer money. If you own a merchant UPI ID, set `UPI_MERCHANT_VPA` and `UPI_MERCHANT_NAME` in `backend/.env`: QR will encode a UPI payment intent for the order amount and unique reference. **There is no automatic payment confirmation** and QR orders remain `awaiting_payment` / `pending`. Do not dispatch them without independent merchant-side verification. Use a proper test-mode gateway with verified server webhooks before accepting real payments. Never use a screenshot or user click as proof of transfer.
+
+For the showcase demo choose QR in checkout, create an order, and scan the generated DEMO QR with a generic scanner to inspect its reference. To demonstrate real-money UI with an owned UPI VPA, note explicitly that this can initiate a real payment and will not auto-update order status.
+
+After `git pull`, install the new Python dependency using `.\\.venv\\Scripts\\python.exe -m pip install -r requirements.txt` (PowerShell from `backend`). Restart both servers. All schema changes are additive and tables are created automatically on startup.
+
+Known limitations: SQLite stock updates are sufficient for a local single-user hackathon demonstration, not high-concurrency production. QR orders reserve stock without an automatic expiry/release mechanism. The checkout AI advice is deterministic and catalogue-grounded, not LLM generated. Existing legacy COD orders use the original checkout endpoint; new orders created in the upgraded UI use the new route.
