@@ -4,13 +4,13 @@ const categorySymbols=[Headphones,Watch,Home,Gamepad2,Flower2,Gift,Heart];
 export default function HomeLanding({products,categories,countdown,onShop,onFinder,onGiftLab,onGiftStudio,ProductGrid}){
  const heroImg='https://images.unsplash.com/photo-1513201099705-a9746e1e201f?w=1200&q=85';
  return <div className="home-scene">
-  <section className="holiday-hero relative overflow-hidden">
+  <section className="holiday-hero relative overflow-hidden" style={{background:"radial-gradient(ellipse at 82% 18%, #ab4f54 0%, transparent 44%), linear-gradient(125deg, #681c2c 0%, #922c3f 54%, #5b1b2a 100%)"}}>
    <div className="hero-grain" aria-hidden="true"/>
    <div className="sparkle-field" aria-hidden="true"><span>✦</span><span>✳</span><span>✧</span><span>✦</span><span>✳</span></div>
    <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-16 pt-16 lg:grid-cols-[1.05fr_.95fr] lg:pb-24 lg:pt-24">
     <div className="hero-copy relative z-10">
-     <div className="eyebrow-pill"><span className="pulse-dot"/> THE HOLIDAY EDIT · 2026 <span>✦</span></div>
-     <h1 className="hero-heading mt-7">Your holiday,<br/><em>beautifully</em><br/>gifted<span className="text-[#ebbc77]">.</span></h1>
+     <div className="eyebrow-pill"><span className="pulse-dot"/> THE CHRISTMAS COLLECTION · 2026 <span>✦</span></div>
+     <h1 className="hero-heading mt-7">Christmas,<br/><em>beautifully</em><br/>gifted<span className="text-[#ebbc77]">.</span></h1>
      <p className="mt-7 max-w-xl text-[16px] leading-relaxed text-white/75 md:text-lg">The most wonderful time to find something unforgettable. Discover curated gifts, clever savings and holiday magic made for everyone on your list.</p>
      <div className="mt-9 flex flex-wrap gap-3">
       <button className="btn-hero-primary" onClick={onShop}>Explore the collection <ArrowRight size={18}/></button>
@@ -24,7 +24,7 @@ export default function HomeLanding({products,categories,countdown,onShop,onFind
     </div>
     <div className="hero-art relative">
      <div className="hero-orbit" aria-hidden="true"/>
-     <div className="hero-image-wrap"><img src={heroImg} alt="Beautifully wrapped holiday presents" className="h-full w-full object-cover" fetchPriority="high"/></div>
+     <div className="hero-image-wrap" style={{borderColor:"rgba(232,201,154,.68)"}}><img src={heroImg} alt="Beautifully wrapped holiday presents" className="h-full w-full object-cover" fetchPriority="high"/></div>
      <div className="floating-stamp"><Sparkles size={16}/><span>THE GIFT<br/>OF JOY</span></div>
      <div className="floating-caption"><span className="block text-xs font-bold uppercase tracking-[.21em] text-[#b48b55]">Curated for you</span><b className="text-xl text-[#173d31]">A little more magic</b><span className="mt-1 block text-xs text-[#728076]">Gifts that feel personal.</span></div>
     </div>
