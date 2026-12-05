@@ -7,7 +7,7 @@ export default function CheckoutFlow({cart,onOrder,onBack,onAdd}){
  const[method,M]=useState('qr'),[code,C]=useState(''),[quote,Q]=useState(null),[advice,A]=useState(null),[payment,P]=useState(null),[error,E]=useState(''),[busy,B]=useState(false),[couponMessage,CM]=useState('');
  const request=async(path,options={})=>{
    let response;
-   try{response=await fetch(API+path,{...options,headers:{'Content-Type':'application/json','Authorization':'Bearer '+localStorage.getItem('merry_token'),...options.headers}})}
+   try{response=await fetch(API+path,{...options,headers:{'Content-Type':'application/json',...options.headers}})}
    catch{throw Error('Cannot reach backend. Check port 8000.')}
    const data=await response.json().catch(()=>({}));
    if(!response.ok)throw Error(typeof data.detail==='string'?data.detail:'Checkout request failed');
