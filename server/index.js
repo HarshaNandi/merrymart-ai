@@ -161,7 +161,7 @@ app.get('/api/checkout/ai-advice',auth,wrap(async(req,res)=>{
  const products=await P.find({stock:{$gt:0}}).lean();
  const picks=products.filter(p=>!chosen.has(p.id)).sort((a,b)=>Math.abs(a.price-cart.total*.3)-Math.abs(b.price-cart.total*.3)).slice(0,3);
  res.json({headline:'MerryMart AI checkout companion',mode:'catalogue',
- tips:[\`Your product discounts save ₹\${cart.savings.toFixed(0)}.\`,'Use MERRY10 for another 10% off.','QR payments are not automatically verified.'],
+ tips:['Your product discounts save ₹'+cart.savings.toFixed(0)+'.','Use MERRY10 for another 10% off.','QR payments are not automatically verified.'],
  suggestions:picks.map(p=>({id:p.id,name:p.name,price:p.price,category:p.category,image:p.image}))});
 }));
 async function makeOrder(req,res,payload){
