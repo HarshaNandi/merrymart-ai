@@ -3,7 +3,7 @@
   publish = "frontend/dist"
 
 [build.environment]
-  NODE_VERSION = "22"
+  NODE_VERSION = "24"
 
 # API requests are handled by netlify/server/index.js directly.
 # This app uses internal React page state rather than path-based routing,
