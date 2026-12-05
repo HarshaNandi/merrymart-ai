@@ -107,3 +107,5 @@ This project now uses **Netlify Server** at `netlify/server/index.js` to serve E
 **Required production environment variable:** `JWT_SECRET`, set securely in Netlify's environment variable settings with at least 32 random characters. Then trigger a fresh deploy of the latest `main` commit. Verify `/api/health` returns JSON before checking products and AI. If this endpoint fails, look at the Netlify **Server logs** / runtime logs; frontend build success does not prove backend startup.
 
 Caution: No-database carts and orders are stored only in a running server instance's memory. Netlify can restart/scale the server, so session state can be lost; this remains a hackathon demo, not persistent e-commerce.
+
+<!-- Deployment trigger: refresh Netlify Git-connected production build after native Express server configuration. -->
