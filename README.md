@@ -93,3 +93,9 @@ Open **AI Gift Lab** in the site navigation, or navigate using the mobile menu.
 - `POST /api/ai/compare`: `{"product_ids":[1,2],"budget":3500}`
 
 **Testing:** `npm test` includes `server/gift-lab.test.js` and guest API smoke coverage in `server/guest-smoke.test.js`. These tools use explainable, heuristic catalogue matching rather than an external LLM, so they are free of AI provider API keys and network dependencies beyond the running Express app.
+
+## Netlify deployment
+
+The root `netlify.toml` configures `npm run build`, publish directory `frontend/dist`, the SPA fallback, and an Express Netlify Function for `/api/*`. Import the GitHub repo with branch `main`, an empty base directory, and deploy. Check `https://YOUR-SITE.netlify.app/api/health` after deployment.
+
+IMPORTANT: Without a database, serverless carts, orders and guest sessions may vanish between requests. Catalogue and recommendation routes do not require persistence, but checkout is only an unreliable demo on Netlify and should never be used for real orders or payments. An always-on single Node server is better for a stateful no-database hackathon demo.
