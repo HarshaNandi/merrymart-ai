@@ -1,7 +1,7 @@
 import React,{useState,useEffect} from 'react';
 import {CreditCard,Truck,ShieldCheck,ScanLine,Sparkles,Tag,CheckCircle2,Package,Copy,Gift,ArrowRight,AlertCircle} from 'lucide-react';
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
-const API=import.meta.env.VITE_API_URL||'http://localhost:8000';
+const API=import.meta.env.VITE_API_URL||'';
 const input='w-full rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-[#123e32]';
 export default function CheckoutFlow({cart,onOrder,onBack,onAdd}){
  const[method,M]=useState('qr'),[code,C]=useState(''),[quote,Q]=useState(null),[advice,A]=useState(null),[payment,P]=useState(null),[error,E]=useState(''),[busy,B]=useState(false),[couponMessage,CM]=useState('');
