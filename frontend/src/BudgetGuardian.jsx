@@ -3,9 +3,8 @@ import {Sparkles,ShieldCheck,ArrowRight,RefreshCw,Wallet,CheckCircle,AlertTriang
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0});
 const ROOT=import.meta.env.VITE_API_URL||'';
 async function call(path,method='POST',data){
- const token=localStorage.getItem('merry_token');
  let response;
- try{response=await fetch(ROOT+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},...(data?{body:JSON.stringify(data)}:{})})}
+ try{response=await fetch(ROOT+path,{method,headers:{'Content-Type':'application/json'},...(data?{body:JSON.stringify(data)}:{})})}
  catch{throw Error('Cannot reach the MerryMart backend')}
  const payload=await response.json().catch(()=>({}));
  if(!response.ok)throw Error(payload.detail||'Request failed');
