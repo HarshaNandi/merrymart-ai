@@ -180,4 +180,5 @@ if(fs.existsSync(path.join(dist,'index.html'))){
  app.get(/^(?!\/api(?:\/|$)).*/,(_req,res)=>res.sendFile(path.join(dist,'index.html')));
 }
 app.use((err,_req,res,_next)=>{console.error(err);res.status(err.status||500).json({detail:err.status?err.message:'Internal server error'})});
-app.listen(PORT,()=>console.log('MerryMart running at http://localhost:'+PORT+' (NO DATABASE; demo data resets on restart)'));
+if(!process.env.NETLIFY&&!process.env.AWS_LAMBDA_FUNCTION_NAME)app.listen(PORT,()=>console.log('MerryMart running at http://localhost:'+PORT+' (NO DATABASE; demo data resets on restart)'));
+export default app;
