@@ -110,3 +110,80 @@ input[type=range]{accent-color:#123e32}
 @media(max-width:1023px){.ai-feature-grid{grid-template-columns:1fr}.hero-art{max-width:460px}}
 @media(max-width:640px){.hero-heading{font-size:clamp(54px,13vw,76px)}.hero-image-wrap{aspect-ratio:1}.hero-art{max-width:350px;width:86%}.floating-stamp{width:85px;height:85px;right:-24px;font-size:9px}.floating-caption{left:-28px;bottom:4%;padding:12px 16px}.floating-caption b{font-size:15px}.quick-add{display:none}.category-tile{min-height:160px;padding:19px 15px}.mini-icon{height:51px;width:51px}.announcement-bar{font-size:9px}.ai-mini-card{gap:12px}.hero-copy p{font-size:15px}.btn-hero-primary,.btn-hero-secondary{padding:14px 18px}.product-card .product-picture{aspect-ratio:1}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* MerryMart holiday palette — elegant red, forest green, cream and champagne gold.
+   Festive accents remain restrained for an editorial, non-cartoonish look. */
+:root{
+ --mm-red:#8e2435;
+ --mm-red-deep:#681c2c;
+ --mm-green:#173e32;
+ --mm-green-dark:#102c25;
+ --mm-cream:#fffaf2;
+ --mm-gold:#d6b27a;
+ --mm-ink:#203a30;
+ color:var(--mm-ink);
+ background:var(--mm-cream);
+}
+body{background:var(--mm-cream)}
+.site-nav{background:rgba(255,250,242,.97);border-bottom-color:#e9dac7}
+.brand-wordmark{color:var(--mm-green-dark)}
+.brand-wordmark span{color:var(--mm-red)}
+.site-nav nav button:hover{color:var(--mm-red)}
+.site-nav nav button:after{background:var(--mm-red)}
+.announcement-bar{background:var(--mm-red-deep);color:#fff7ed}
+.nav-bag{background:var(--mm-red);border:1px solid #d7b27b66}
+.nav-bag:hover{background:var(--mm-green)}
+.btn-dark{background:var(--mm-red)}
+.btn-dark:hover{background:var(--mm-red-deep)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-color:var(--mm-gold)}
+.holiday-hero{
+ background:
+ radial-gradient(ellipse 690px 520px at 86% 30%,#a7474b75,transparent 75%),
+ radial-gradient(ellipse 600px 480px at 15% 90%,#40152399,transparent 75%),
+ linear-gradient(122deg,#711e31 3%,#8e2939 54%,#5d1d2a 100%);
+}
+.hero-heading{font-weight:500;letter-spacing:-.052em}
+.hero-heading em{color:#f1d4a3}
+.hero-grain{opacity:.12}
+.sparkle-field span{opacity:.25;font-size:15px;animation-duration:10s}
+.hero-image-wrap{border:5px solid #f1d4a366;border-radius:46% 46% 22px 22px;box-shadow:0 26px 60px #310d1e77}
+.hero-orbit{border-color:#edd2a93d}
+.floating-stamp{background:var(--mm-green);border-color:#ecd2ae}
+.floating-caption{background:#fffaf2}
+.btn-hero-primary{background:#f0cd94;color:#33271e;border-radius:999px}
+.btn-hero-primary:hover{background:#f7dba9}
+.btn-hero-secondary{border-color:#e8d2bb88}
+.eyebrow-pill{color:#f4d7ac;border-color:#ecd09c88}
+.pulse-dot{background:#f4d7ac}
+.feature-icon{color:#f4d7ac}
+.marquee-ribbon{background:#e8c99a;color:#533522}
+.section-kicker{color:var(--mm-red);letter-spacing:.19em}
+.section-title{color:var(--mm-green-dark)}
+.section-title em{color:var(--mm-red)}
+.view-all{color:var(--mm-red);border-color:var(--mm-gold)}
+.view-all:hover{color:var(--mm-green)}
+.product-card{background:#fffdf9;border-color:#ebdfd0;border-radius:20px}
+.product-card:hover{border-color:#d5b586}
+.product-picture{background:#f5eee5}
+.sale-flag{background:var(--mm-red)}
+.heart-control:hover{color:var(--mm-red)}
+.product-cart-button{background:#fff6ef;color:var(--mm-red);border-color:#ead1c6}
+.product-cart-button:hover{background:var(--mm-red);border-color:var(--mm-red);color:white}
+.ai-feature-featured{background:linear-gradient(145deg,#86273a,#5d1a2b);border:1px solid #d5b58655}
+.ai-feature-featured em{color:#f0cf9f}
+.ai-mini-card{background:#f9f0e5;border-color:#eadbca}
+.ai-mini-card:hover{background:#fff8ee}
+.mini-icon{background:#f1dfce;color:var(--mm-red)}
+.category-section{background:#f5eee3;border-color:#eadfcc}
+.category-tile{border-color:#eadccc;background:#fffcf7}
+.category-visual{background:#f6e4dd;color:var(--mm-red)}
+.category-tile:nth-child(3n+2) .category-visual{background:#e8ede4;color:var(--mm-green)}
+.closing-cta{background:radial-gradient(ellipse at 85% 25%,#346149,#173e32 70%);border:1px solid #d6b27a55}
+.closing-cta em{color:#f0cf9f}
+.assistant-launcher{background:var(--mm-red);box-shadow:0 7px 25px #711e3155}
+.assistant-launcher:hover{background:var(--mm-red-deep)}
+.assistant-panel{background:#fffaf2}
+.toast{background:var(--mm-green-dark)}
+::selection{background:#edd1a2;color:#452221}
+@media(prefers-reduced-motion:reduce){.sparkle-field span{animation:none}}
