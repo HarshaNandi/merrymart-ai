@@ -3,7 +3,6 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
-import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import QRCode from 'qrcode';
 import {randomUUID} from 'node:crypto';
@@ -21,7 +20,7 @@ app.disable('x-powered-by');
 app.use(helmet({contentSecurityPolicy:false}));
 app.use(express.json({limit:'40kb'}));
 app.use(cors({origin:(process.env.CORS_ORIGINS||'http://localhost:5173').split(',').map(x=>x.trim())}));
-app.use('/api/auth',rateLimit({windowMs:15*60*1000,limit:30,standardHeaders:'draft-7',legacyHeaders:false}));
+app.use('/api',rateLimit({windowMs:60*1000,limit:180,standardHeaders:'draft-7',legacyHeaders:false}));
 const money=x=>Math.round((Number(x)+Number.EPSILON)*100)/100;
 const numberId=x=>Number.isSafeInteger(Number(x))&&Number(x)>0?Number(x):null;
 const fail=(res,detail,status=400)=>res.status(status).json({detail});
@@ -32,11 +31,10 @@ const products=seedRows.map(([name,cat,price,original_price,rating],i)=>({
  description:'A thoughtful Christmas gift: '+name.toLowerCase()+'.',
  image:'https://images.unsplash.com/photo-'+photos[i]+'?w=700&q=80'
 }));
-const users=new Map(),emails=new Map(),carts=new Map(),wishlists=new Map(),orders=[],reviews=[];
+const carts=new Map(),wishlists=new Map(),orders=[],reviews=[];
 let orderSequence=0;
 const outProduct=p=>({...p,discount:p.original_price?Math.round(100*(1-p.price/p.original_price)):0});
 const findProduct=id=>products.find(p=>p.id===numberId(id));
-const safeUser=u=>({id:u.id,name:u.name,email:u.email,is_admin:u.is_admin});
 function getCart(userId){
  if(!carts.has(userId))carts.set(userId,new Map());
  const c=carts.get(userId);
@@ -49,17 +47,24 @@ function quote(cart,coupon=''){
  const coupon_discount=code?money(cart.total*.1):0;
  return {subtotal:cart.total,original_total:money(cart.total+cart.savings),product_savings:cart.savings,coupon_discount,shipping:0,total:money(cart.total-coupon_discount),coupon:code};
 }
-const auth=(req,res,next)=>{
- try{
-  const bearer=req.headers.authorization||'';
-  if(!bearer.startsWith('Bearer '))return fail(res,'Please log in',401);
-  const payload=jwt.verify(bearer.slice(7),SECRET);
-  const user=users.get(payload.sub);
-  if(!user)return fail(res,'Invalid or expired demo session',401);
-  req.user=user;next();
- }catch{return fail(res,'Invalid or expired session',401)}
-};
-const admin=(req,res,next)=>req.user.is_admin?next():fail(res,'Admin access required',403);
+// A signed, HttpOnly guest cookie isolates carts between browsers without login.
+// All data is ephemeral in this single Node process, including the guest sessions.
+app.use('/api',(req,res,next)=>{
+ let guestId=null;
+ const cookie=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('mm_guest='));
+ if(cookie){
+  try{const payload=jwt.verify(decodeURIComponent(cookie.slice(9)),SECRET,{algorithms:['HS256']});if(payload.kind==='guest')guestId=payload.sub}catch{}
+ }
+ if(!guestId){
+  guestId=randomUUID();
+  const token=jwt.sign({sub:guestId,kind:'guest'},SECRET,{expiresIn:'7d',algorithm:'HS256'});
+  res.cookie('mm_guest',token,{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',maxAge:7*24*60*60*1000,path:'/'});
+ }
+ req.user={id:guestId,is_admin:false,name:'Guest'};
+ next();
+});
+const auth=(_req,_res,next)=>next();
+const admin=(_req,res)=>fail(res,'Admin features are disabled in no-login demo mode',403);
 app.get('/api/health',(_req,res)=>res.json({status:'ok',stack:'react-express',storage:'memory',database:'none'}));
 app.get('/api/categories',(_req,res)=>res.json(CATS.map((name,i)=>({id:i+1,name}))));
 app.get('/api/products',(req,res)=>{
@@ -72,21 +77,6 @@ app.get('/api/products',(req,res)=>{
  res.json([...list].sort(sorts[sort]||sorts.featured).map(outProduct));
 });
 app.get('/api/products/:id',(req,res)=>{const p=findProduct(req.params.id);return p?res.json(outProduct(p)):fail(res,'Product not found',404)});
-app.post('/api/auth/register',wrap(async(req,res)=>{
- const {name,email,password}=req.body||{};
- if(typeof name!=='string'||name.trim().length<2||typeof email!=='string'||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||typeof password!=='string'||password.length<8||password.length>72)return fail(res,'Valid name, email and password of 8–72 characters required');
- const normalized=email.trim().toLowerCase();
- if(emails.has(normalized))return fail(res,'Email already registered',409);
- const u={id:randomUUID(),name:name.trim(),email:normalized,passwordHash:await bcrypt.hash(password,10),is_admin:false};
- users.set(u.id,u);emails.set(normalized,u.id);
- return res.status(201).json({token:jwt.sign({sub:u.id},SECRET,{expiresIn:'7d'}),user:safeUser(u)});
-}));
-app.post('/api/auth/login',wrap(async(req,res)=>{
- const u=users.get(emails.get(String(req.body?.email||'').trim().toLowerCase()));
- if(!u||typeof req.body?.password!=='string'||!(await bcrypt.compare(req.body.password,u.passwordHash)))return fail(res,'Invalid credentials (demo accounts reset when server restarts)',401);
- res.json({token:jwt.sign({sub:u.id},SECRET,{expiresIn:'7d'}),user:safeUser(u)});
-}));
-app.get('/api/me',auth,(req,res)=>res.json(safeUser(req.user)));
 app.get('/api/cart',auth,(req,res)=>res.json(getCart(req.user.id)));
 app.put('/api/cart/:id',auth,(req,res)=>{
  const p=findProduct(req.params.id),qty=req.body?.quantity;
@@ -175,36 +165,6 @@ app.get('/api/checkout/payment/:id',auth,wrap(async(req,res)=>{
  if(!o||o.user_id!==req.user.id&&!req.user.is_admin)return fail(res,'Order not found',404);
  res.json(await paymentDetails(o));
 }));
-app.get('/api/admin/stats',auth,admin,(req,res)=>res.json({products:products.length,orders:orders.length,customers:users.size,revenue:money(orders.filter(o=>o.status!=='awaiting_payment').reduce((s,o)=>s+o.total,0))}));
-app.get('/api/admin/orders',auth,admin,(req,res)=>res.json(orders.map(o=>({id:o.id,total:o.total,status:o.status,customer:o.user_id,date:o.createdAt})).reverse()));
-function validProduct(p){return p&&typeof p.name==='string'&&p.name.length>=2&&CATS[Number(p.category_id)-1]&&Number(p.price)>0&&Number(p.original_price)>=Number(p.price)&&Number(p.stock)>=0&&Number(p.rating)>=0&&Number(p.rating)<=5}
-app.post('/api/admin/products',auth,admin,(req,res)=>{
- const x=req.body;if(!validProduct(x))return fail(res,'Invalid product');
- const p={...x,id:Math.max(0,...products.map(p=>p.id))+1,category_id:Number(x.category_id),category:CATS[Number(x.category_id)-1],price:Number(x.price),original_price:Number(x.original_price),stock:Number(x.stock),rating:Number(x.rating),sales:0};
- products.push(p);res.status(201).json(outProduct(p));
-});
-app.put('/api/admin/products/:id',auth,admin,(req,res)=>{
- const p=findProduct(req.params.id),x=req.body;
- if(!p)return fail(res,'Product not found',404);
- if(!validProduct(x))return fail(res,'Invalid product');
- Object.assign(p,{...x,id:p.id,category_id:Number(x.category_id),category:CATS[Number(x.category_id)-1],price:Number(x.price),original_price:Number(x.original_price),stock:Number(x.stock),rating:Number(x.rating)});
- res.json(outProduct(p));
-});
-app.delete('/api/admin/products/:id',auth,admin,(req,res)=>{
- const p=findProduct(req.params.id);if(!p)return fail(res,'Product not found',404);
- if(orders.some(o=>o.items.some(i=>i.product_id===p.id)))return fail(res,'Product has order history; mark it out of stock',409);
- products.splice(products.indexOf(p),1);
- for(const c of carts.values())c.delete(p.id);
- for(const w of wishlists.values())w.delete(p.id);
- res.json({ok:true});
-});
-app.patch('/api/admin/orders/:id',auth,admin,(req,res)=>{
- const o=orders.find(o=>o.id===numberId(req.params.id)),status=req.body?.status;
- if(!o)return fail(res,'Order not found',404);
- if(!['confirmed','packed','shipped','delivered','cancelled'].includes(status))return fail(res,'Invalid status');
- if(o.payment_method==='qr'&&o.payment_status!=='verified'&&status!=='cancelled')return fail(res,'QR payments are not verified; order cannot be dispatched',409);
- o.status=status;res.json({ok:true});
-});
 const dist=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../frontend/dist');
 if(fs.existsSync(path.join(dist,'index.html'))){
  app.use(express.static(dist,{index:false}));
