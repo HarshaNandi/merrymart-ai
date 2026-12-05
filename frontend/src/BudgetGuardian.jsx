@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import {Sparkles,ShieldCheck,ArrowRight,RefreshCw,Wallet,CheckCircle,AlertTriangle,ArrowDownRight} from 'lucide-react';
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0});
-const ROOT=import.meta.env.VITE_API_URL||'http://localhost:8000';
+const ROOT=import.meta.env.VITE_API_URL||'';
 async function call(path,method='POST',data){
  const token=localStorage.getItem('merry_token');
  let response;
