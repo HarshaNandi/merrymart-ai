@@ -1,9 +1,11 @@
 {
-  "name": "merrymart-ai",
+  "name": "merrymart-ai-demo",
   "version": "2.0.0",
   "private": true,
-  "description": "MerryMart AI full-stack MERN Christmas shopping",
-  "engines": {"node": ">=20"},
+  "description": "MerryMart AI React and Express no-database demonstration",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "install:all": "npm install && npm --prefix frontend install",
     "dev": "concurrently -k \"npm:dev:api\" \"npm:dev:web\"",
@@ -21,8 +23,9 @@
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.9.5",
     "qrcode": "^1.5.4"
   },
-  "devDependencies": {"concurrently": "^9.1.2"}
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
 }
