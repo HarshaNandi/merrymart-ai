@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: merrymart-ai
+    name: merrymart-ai-demo
     runtime: node
     buildCommand: npm install && npm run build
     startCommand: npm start
@@ -8,9 +8,5 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      - key: MONGODB_URI
-        sync: false
       - key: JWT_SECRET
         generateValue: true
-      - key: UPI_MERCHANT_VPA
-        sync: false
