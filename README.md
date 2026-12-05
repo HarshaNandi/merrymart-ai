@@ -99,3 +99,11 @@ Open **AI Gift Lab** in the site navigation, or navigate using the mobile menu.
 The root `netlify.toml` configures `npm run build`, publish directory `frontend/dist`, the SPA fallback, and an Express Netlify Function for `/api/*`. Import the GitHub repo with branch `main`, an empty base directory, and deploy. Check `https://YOUR-SITE.netlify.app/api/health` after deployment.
 
 IMPORTANT: Without a database, serverless carts, orders and guest sessions may vanish between requests. Catalogue and recommendation routes do not require persistence, but checkout is only an unreliable demo on Netlify and should never be used for real orders or payments. An always-on single Node server is better for a stateful no-database hackathon demo.
+
+## Netlify API runtime update (December 2026)
+
+This project now uses **Netlify Server** at `netlify/server/index.js` to serve Express directly at `/api/*`. It no longer uses the old `serverless-http` adapter or an `/api/*` redirect to a Netlify Function. Keep the base directory empty, build command `npm run build`, publish directory `frontend/dist`, and Node 22. The previous Netlify Functions folder setting can be left empty; it is unused by this project.
+
+**Required production environment variable:** `JWT_SECRET`, set securely in Netlify's environment variable settings with at least 32 random characters. Then trigger a fresh deploy of the latest `main` commit. Verify `/api/health` returns JSON before checking products and AI. If this endpoint fails, look at the Netlify **Server logs** / runtime logs; frontend build success does not prove backend startup.
+
+Caution: No-database carts and orders are stored only in a running server instance's memory. Netlify can restart/scale the server, so session state can be lost; this remains a hackathon demo, not persistent e-commerce.
