@@ -1,4 +1,4 @@
-export const CATS=['Electronics','Fashion & Clothing','Home Decoration','Toys & Games','Beauty & Personal Care','Christmas Gifts','Accessories'];
+export const CATS=['Electronics','Fashion & Clothing','Home Decoration','Toys & Games','Beauty & Personal Care','Christmas Gifts','Accessories','Winter Essentials'];
 export const seedRows=[
 ['Wireless Noise-Cancelling Headphones',0,3499,5999,4.8],['Smart Fitness Watch',0,2299,3999,4.7],['Portable Bluetooth Speaker',0,1799,2999,4.6],['Mini Projector',0,4899,6999,4.8],
 ['Cozy Winter Knit Sweater',1,1299,2499,4.7],['Classic Winter Scarf',1,699,1299,4.6],['Festive Velvet Jacket',1,2499,4499,4.8],
@@ -25,7 +25,11 @@ export const seedRows=[
 ['Mini Christmas Tree Decor Set',2,1299,1799,4.7],
 ['Holiday Chocolate Collection',5,999,1399,4.9],
 ['Christmas Cocoa Mug Set',6,899,1199,4.7],
-['Kids Christmas Creative Kit',3,649,899,4.7]
+['Kids Christmas Creative Kit',3,649,899,4.7],
+['Cozy Fleece Throw Blanket',7,1399,2299,4.8],
+['Winter Wool Gloves Gift Set',7,699,1199,4.7],
+['Soft Thermal Socks Pack',7,549,899,4.8],
+['Classic Winter Gift Bundle',7,1899,2999,4.9]
 ];
 export const photos=[
 '1505740420928-5e560c06d30e','1523275335684-37898b6baf30','1608043152269-423dbba4e7e1','1492691527719-9d1e07e534b4','1434389677669-e08b4cac3105','1523381210434-271e8be1f52b','1591047139829-d91aecb6caea','1512389142860-9c449e58a543','1544273677-6bcbce3e5c06','1603006905003-be475563bc59','1587654780291-39c9404d746b','1610890716171-6b1bb98ffd09','1556228578-0d85b1a4d571','1522335789203-aabd1fc54bc9','1513201099705-a9746e1e201f','1513519245088-0e12902e5a38','1542990253-0b8be8d38f0f','1627123424574-724758594e93','1544816155-12df9643f363','1617038220319-276d3cfab638',
@@ -41,5 +45,9 @@ export const photos=[
 '1512389142860-9c449e58a543',
 '1549007994-cb92caebd54b',
 '1514228742587-6b1558fcf93a',
-'1516627145497-ae6968895b74'
+'1516627145497-ae6968895b74',
+'1600210492486-724fe5c67fb0',
+'1523381210434-271e8be1f52b',
+'1512436991641-6745cdb1723f',
+'1513201099705-a9746e1e201f'
 ];
