@@ -5,7 +5,7 @@ import React,{useEffect,useState} from 'react';
 import{createRoot}from'react-dom/client';
 import{ShoppingBag,Heart,Search,Sparkles,Gift,User,LogOut,Trash2,Plus,Minus,Star,ArrowRight,CheckCircle,Menu,X}from'lucide-react';
 import './index.css';
-const API=import.meta.env.VITE_API_URL||'http://localhost:8000';
+const API=import.meta.env.VITE_API_URL||'';
 const rupee=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0});
 async function api(path,opt={}){
  const token=localStorage.getItem('merry_token');
