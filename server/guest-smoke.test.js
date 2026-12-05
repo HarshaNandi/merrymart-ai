@@ -36,6 +36,17 @@ test('no-login AI, guest cart, and checkout endpoints work together',async()=>{
   assert.ok(gifts.data.plans.length>0);
   assert.ok(gifts.data.plans.every(p=>p.total<=2000));
 
+  const group=await request('/api/ai/group-planner',{method:'POST',body:{budget:4000,recipients:[{name:'Mom',interests:'home cozy gifts'},{name:'Friend',interests:'music and gadgets'}]}});
+  assert.equal(group.response.status,200);
+  assert.equal(group.data.assignments.length,2);
+  assert.ok(group.data.total<=4000);
+  const groupIds=group.data.assignments.filter(x=>x.product).map(x=>x.product.id);
+  assert.equal(new Set(groupIds).size,groupIds.length);
+
+  const compare=await request('/api/ai/compare',{method:'POST',body:{product_ids:[1,2],budget:3500}});
+  assert.equal(compare.response.status,200);
+  assert.equal(compare.data.items.length,2);
+
   const initial=await request('/api/cart');
   const cookie=initial.response.headers.get('set-cookie')?.split(';')[0];
   assert.ok(cookie,'Guest cookie missing');
