@@ -10,7 +10,7 @@ const rupee=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:
 async function api(path,opt={}){
  const token=localStorage.getItem('merry_token');
  let response;
- try{response=await fetch(API+path,{...opt,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...opt.headers}})}catch{throw Error('Backend unavailable. Start FastAPI on port 8000.')}
+ try{response=await fetch(API+path,{...opt,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...opt.headers}})}catch{throw Error('Backend unavailable. Run npm run dev from the project root.')}
  const data=await response.json().catch(()=>({detail:'Invalid server response'}));
  if(!response.ok)throw Error(typeof data.detail==='string'?data.detail:'Request failed');
  return data;
