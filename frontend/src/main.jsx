@@ -1,3 +1,4 @@
+import backupCatalogue from './backup-catalogue.json';
 import HomeLanding from './HomeLanding.jsx';
 import BudgetGuardian from './BudgetGuardian.jsx';
 import CheckoutFlow from './CheckoutFlow.jsx';
@@ -20,11 +21,11 @@ function App(){
  const[page,P]=useState('home'),[products,S]=useState([]),[categories,C]=useState([]),[cart,K]=useState({items:[],total:0,savings:0}),[wishlist,W]=useState([]),[selected,D]=useState(null),[q,Q]=useState(''),[cat,F]=useState(''),[sort,T]=useState('featured'),[budget,B]=useState(''),[notice,N]=useState(''),[orders,O]=useState([]),[result,R]=useState(null),[aiError,AE]=useState(''),[mobile,M]=useState(false),[chat,H]=useState(false),[countdown,CD]=useState(''),[busy,BY]=useState(false);
  const message=s=>{N(s);setTimeout(()=>N(''),4000)};
  const go=s=>{P(s);M(false);window.scrollTo(0,0)};
- async function load(){try{const[p,c]=await Promise.all([api('/api/products'),api('/api/categories')]);S(p);C(c)}catch(e){message(e.message)}}
+ async function load(){try{const[p,c]=await Promise.all([api('/api/products'),api('/api/categories')]);if(!Array.isArray(p)||!Array.isArray(c))throw Error('Invalid catalogue response');S(p);C(c)}catch(e){S(backupCatalogue);C([...new Set(backupCatalogue.map(p=>p.category))].map((name,i)=>({id:i+1,name})));message('Showing demo catalogue while API reconnects. Cart and checkout require the backend.')}}
  async function guestData(){try{const[c,w]=await Promise.all([api('/api/cart'),api('/api/wishlist')]);K(c);W(w)}catch(e){message(e.message)}}
  useEffect(()=>{load();guestData()},[]);
  useEffect(()=>{const tick=()=>{const now=new Date();let y=now.getFullYear();if(now>=new Date(y,11,25))y++;let d=Math.max(0,new Date(y,11,25)-now);CD([Math.floor(d/86400000),Math.floor(d/3600000)%24,Math.floor(d/60000)%60,Math.floor(d/1000)%60].map(x=>String(x).padStart(2,'0')).join(' : '))};tick();let i=setInterval(tick,1000);return()=>clearInterval(i)},[]);
- async function shop(filters={}){const x={q,category:cat,sort,max_price:budget,...filters};Q(x.q||'');F(x.category||'');T(x.sort||'featured');B(x.max_price||'');const sp=new URLSearchParams();for(const[k,v]of Object.entries(x))if(v!==''&&v!=null)sp.set(k,v);try{S(await api('/api/products?'+sp));go('shop')}catch(e){message(e.message)}}
+ async function shop(filters={}){const x={q,category:cat,sort,max_price:budget,...filters};Q(x.q||'');F(x.category||'');T(x.sort||'featured');B(x.max_price||'');const sp=new URLSearchParams();for(const[k,v]of Object.entries(x))if(v!==''&&v!=null)sp.set(k,v);try{S(await api('/api/products?'+sp));go('shop')}catch(e){let found=backupCatalogue.filter(p=>(!x.q||(p.name+' '+p.category+' '+p.description).toLowerCase().includes(String(x.q).toLowerCase()))&&(!x.category||p.category===x.category)&&(!x.max_price||p.price<=Number(x.max_price)));const sorter={price_asc:(a,b)=>a.price-b.price,price_desc:(a,b)=>b.price-a.price,rating:(a,b)=>b.rating-a.rating,popular:(a,b)=>b.sales-a.sales,discount:(a,b)=>b.discount-a.discount,featured:(a,b)=>Number(b.featured)-Number(a.featured)};S([...found].sort(sorter[x.sort]||sorter.featured));go('shop');message('Offline catalogue preview: checkout needs the API.')}}
  async function add(p){try{await api('/api/cart/'+p.id,{method:'PUT',body:JSON.stringify({quantity:(cart.items.find(i=>i.product.id===p.id)?.quantity||0)+1})});K(await api('/api/cart'));message('Added to your shopping bag')}catch(e){message(e.message)}}
  async function qty(p,n){try{await api('/api/cart/'+p.id,{method:'PUT',body:JSON.stringify({quantity:n})});K(await api('/api/cart'))}catch(e){message(e.message)}}
  async function wish(p){try{await api('/api/wishlist/'+p.id,{method:'POST'});W(await api('/api/wishlist'))}catch(e){message(e.message)}}
