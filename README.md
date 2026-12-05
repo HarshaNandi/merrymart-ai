@@ -78,3 +78,18 @@ Login and registration screens and admin controls are removed. This demo is focu
 - **Budget Guardian:** add items to the cart without signing in; open Cart, enter a budget, and analyze cheaper same-category alternatives. Approve any swaps explicitly.
 - **Checkout assistant:** suggests complementary gifts, shows coupon discounts, and creates nonpayable demo payment QR codes.
 - Guest sessions are stored in signed HttpOnly cookies and only work reliably on one running Node instance. No passwords, email registration, or MongoDB are used.
+
+
+## NEW: AI Gift Lab (no account or database required)
+
+Open **AI Gift Lab** in the site navigation, or navigate using the mobile menu.
+
+**Group Gift Planner:** Add up to eight gift recipients (name and interests) and one shared total budget. The server uses a bounded beam-search optimization over available catalogue products to select **one unique in-stock gift per matched recipient**, never exceeds the shared budget, and explicitly shows any recipient it could not match. Each recommendation explains the keyword matches used. Approve each gift through **Add to bag**.
+
+**Gift Comparison Assistant:** Select two or three different catalogue products, set a budget, then compare price, original-price savings, rating, stock, budget compatibility and a leading eligible choice. All facts come from the current product catalogue. It does **not** use external review sources.
+
+**API routes (no login):**
+- `POST /api/ai/group-planner`: `{"budget":4000,"recipients":[{"name":"Mom","interests":"cozy home"},{"name":"Friend","interests":"music and tech"}]}`
+- `POST /api/ai/compare`: `{"product_ids":[1,2],"budget":3500}`
+
+**Testing:** `npm test` includes `server/gift-lab.test.js` and guest API smoke coverage in `server/guest-smoke.test.js`. These tools use explainable, heuristic catalogue matching rather than an external LLM, so they are free of AI provider API keys and network dependencies beyond the running Express app.
