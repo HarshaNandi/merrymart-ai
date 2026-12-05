@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {seedRows,photos,CATS} from './seed.js';
 import {recommend,buildBundles,budgetPlan} from './intelligence.js';
+import {planForGroup,compareGifts} from './gift-lab.js';
 
 const app=express();
 const PORT=Number(process.env.PORT||8000);
@@ -106,6 +107,14 @@ app.post('/api/ai/gift-plans',(req,res)=>{
  const {budget,recipient,interests='',vibe='Thoughtful'}=req.body||{};
  if(typeof recipient!=='string'||recipient.length<2||!Number.isFinite(Number(budget))||Number(budget)<200||Number(budget)>200000)return fail(res,'Invalid gift plan preferences');
  res.json(buildBundles({budget:Number(budget),recipient,interests,vibe},products.map(outProduct)));
+});
+app.post('/api/ai/group-planner',(req,res)=>{
+ try{res.json(planForGroup(req.body||{},products.map(outProduct)))}
+ catch(e){fail(res,e.message,400)}
+});
+app.post('/api/ai/compare',(req,res)=>{
+ try{res.json(compareGifts(req.body?.product_ids,products.map(outProduct),req.body?.budget))}
+ catch(e){fail(res,e.message,400)}
 });
 app.post('/api/ai/budget-guardian',auth,(req,res)=>{
  const {budget,minimum_rating=3.5}=req.body||{};
