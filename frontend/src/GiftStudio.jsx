@@ -8,7 +8,7 @@ export default function GiftStudio({onAdd,onOpen}){
  const query=async(e)=>{
    e.preventDefault();L(true);E('');S(null);A({});
    try{
-     const res=await fetch((import.meta.env.VITE_API_URL||'http://localhost:8000')+'/api/ai/gift-plans',{
+     const res=await fetch((import.meta.env.VITE_API_URL||'')+'/api/ai/gift-plans',{
       method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({recipient,budget:Number(budget),interests,vibe,occasion:'Christmas'})
      });
