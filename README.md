@@ -4,7 +4,7 @@ MerryMart AI is a Christmas shopping hackathon project built with **React + Vite
 
 ## Included features
 - Christmas-themed storefront with forty preloaded products, categories, search and sorting
-- Registration and login with hashed passwords and short-lived JWTs (demo accounts)
+- **No login or registration:** signed HttpOnly guest cookies keep each browser's demo cart, wishlist and order history separate until the server resets
 - Cart, wishlist, coupon `MERRY10`, checkout, and order history
 - Catalogue-grounded AI Gift Finder and gift bundle planner
 - Budget Guardian with cheaper in-stock product substitutions
@@ -14,7 +14,7 @@ MerryMart AI is a Christmas shopping hackathon project built with **React + Vite
 
 ## ⚠️ Important: this is a disposable demo, not real e-commerce
 
-**All data is held in Node.js memory.** Products load automatically at startup; registrations, carts, reviews, stock changes, and orders **are lost whenever the Node server restarts, crashes, or redeploys**. On hosting platforms, restarting or scaling to multiple processes can cause inconsistent sessions and records. It is **not** appropriate for real orders, personal information, real payments, or production business use.
+**All data is held in Node.js memory.** Products load automatically at startup; guest carts, reviews, stock changes, and orders **are lost whenever the Node server restarts, crashes, or redeploys**. On hosting platforms, restarting or scaling to multiple processes can cause inconsistent sessions and records. It is **not** appropriate for real orders, personal information, real payments, or production business use.
 
 There are no real payment requests. QR checkout creates a **DEMO / NO PAYMENT** QR code and does not verify payment. AI recommendations are catalogue-based rules, not externally hosted LLM inference. No persistent customer data is stored in a database.
 
@@ -60,9 +60,9 @@ The Express server serves both `frontend/dist` and `/api` from the same host. Th
 
 **Hosting note:** Render restarts/redeploys erase all demo accounts and orders; single-process deployment only. This deliberately trades persistence for zero database setup.
 
-## Admin mode
+## Admin mode (removed)
 
-Registration creates non-admin accounts. This demo does not expose a public admin promotion endpoint. Admin routes remain protected; no default admin password is provisioned. If you need to demonstrate admin screens, add a secure, temporary development-only bootstrap flow rather than making every user an administrator.
+Login and registration screens and admin controls are removed. This demo is focused on the customer shopping, AI recommendation, Gift Studio, Budget Guardian, and checkout journeys.
 
 ## Common errors
 
@@ -70,4 +70,11 @@ Registration creates non-admin accounts. This demo does not expose a public admi
 - **`ECONNREFUSED 127.0.0.1:8000`:** the Node server did not start or the port is already taken; run `npm run dev:api` to see the exact error.
 - **Port 8000 busy:** stop your old Uvicorn/Python process and run `npm run dev` again.
 - **Backend unavailable:** check http://localhost:8000/api/health and verify you ran `npm run dev` from the root.
-- **Login fails after restart:** register again; demo user accounts exist only in memory.
+- **Guest cart disappears after restart:** expected. All demo session data resets when the Node server restarts.
+
+## AI without login
+- **AI Gift Finder / chat:** available immediately from the home page; submit a prompt such as “gift for gamer under ₹2000”. Results come from the forty-product catalogue (not an external LLM).
+- **Gift Studio:** enter recipient, interests, and budget to generate bundles from products that are currently in stock.
+- **Budget Guardian:** add items to the cart without signing in; open Cart, enter a budget, and analyze cheaper same-category alternatives. Approve any swaps explicitly.
+- **Checkout assistant:** suggests complementary gifts, shows coupon discounts, and creates nonpayable demo payment QR codes.
+- Guest sessions are stored in signed HttpOnly cookies and only work reliably on one running Node instance. No passwords, email registration, or MongoDB are used.
