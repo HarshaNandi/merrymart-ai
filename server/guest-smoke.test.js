@@ -59,7 +59,7 @@ test('no-login AI, guest cart, and checkout endpoints work together',async()=>{
   const otherGuest=await request('/api/cart');
   assert.deepEqual(otherGuest.data.items,[],'Different guest sessions must not share carts');
 
-  const authPage=await request('/api/auth/login',{method:'POST',body:{}});
-  assert.equal(authPage.response.status,404);
+  const removedLogin=await fetch(base+'/api/auth/login',{method:'POST'});
+  assert.equal(removedLogin.status,404);
  }finally{child.kill('SIGTERM')}
 });
