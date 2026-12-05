@@ -1,21 +1,10 @@
 [build]
   command = "npm run build"
   publish = "frontend/dist"
-  functions = "netlify/functions"
 
 [build.environment]
   NODE_VERSION = "22"
 
-[functions]
-  node_bundler = "esbuild"
-
-[[redirects]]
-  from = "/api/*"
-  to = "/.netlify/functions/api/:splat"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+# API requests are handled by netlify/server/index.js directly.
+# This app uses internal React page state rather than path-based routing,
+# so no fallback rewrite is required for the homepage.
