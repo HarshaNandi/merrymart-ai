@@ -1,94 +1,73 @@
-# 🎄 MerryMart AI — Full MERN Edition
+# 🎄 MerryMart AI — No-Database Demo
 
-**Your Smarter Christmas Shopping Companion** | India · INR (₹)
+MerryMart AI is a Christmas shopping hackathon project built with **React + Vite + Tailwind** and **Node.js + Express**. **No MongoDB, SQL database, Python, or database account is required.**
 
-A single-repository, full-stack **MongoDB + Express + React + Node.js** Christmas e-commerce application. No Python, FastAPI, or SQLite is needed for this version.
+## Included features
+- Christmas-themed storefront with forty preloaded products, categories, search and sorting
+- Registration and login with hashed passwords and short-lived JWTs (demo accounts)
+- Cart, wishlist, coupon `MERRY10`, checkout, and order history
+- Catalogue-grounded AI Gift Finder and gift bundle planner
+- Budget Guardian with cheaper in-stock product substitutions
+- Checkout recommendations, demo cash on delivery, and nonpayable QR codes
+- Reviews and protected admin endpoints
+- Single Node service serving the production React build and Express API
 
-## What's inside
-- **Frontend:** React, Vite, Tailwind, Lucide icons, responsive Christmas storefront.
-- **Backend:** Node.js / Express with REST API at `/api/*`.
-- **Database:** MongoDB Atlas via Mongoose. Seed catalogue of 40 products.
-- **Authentication:** bcrypt password hashes, JWT, admin-only routes.
-- **Shopping:** categories, search, filtering/sorting, individual product pages, persistent cart, wishlist, shipping address, coupon calculations, orders/history, reviews and admin product/inventory management.
-- **Smart shopping:** AI Gift Studio, catalogue-grounded gift bundles, Budget Guardian, recommendation assistant, checkout companion.
-- **Checkout:** server-calculated pricing, atomic MongoDB Atlas transactions for stock/orders/cart, demo COD and demo QR codes.
-- **Payment safety:** When UPI_MERCHANT_VPA is blank, QR does **not** transfer money. An optional merchant UPI deeplink can generate a real payment request, but **cannot verify payment** and never marks the order paid. QR orders remain pending and cannot be dispatched through the admin interface without verified payment infrastructure.
-- **Same-origin production deployment:** Express serves the React production build, so browser API calls use `/api` on the same host.
+## ⚠️ Important: this is a disposable demo, not real e-commerce
 
-## Requirements
-- Node.js 20+ and npm.
-- **MongoDB Atlas** cluster (recommended, free tier may be available). The checkout uses MongoDB transactions requiring a replica set. A standalone local MongoDB server will not support the transaction flow without replica-set configuration.
-- No separate Python installation required.
+**All data is held in Node.js memory.** Products load automatically at startup; registrations, carts, reviews, stock changes, and orders **are lost whenever the Node server restarts, crashes, or redeploys**. On hosting platforms, restarting or scaling to multiple processes can cause inconsistent sessions and records. It is **not** appropriate for real orders, personal information, real payments, or production business use.
 
-## Local installation on Windows
-Open PowerShell in the repository root (where `package.json` is).
+There are no real payment requests. QR checkout creates a **DEMO / NO PAYMENT** QR code and does not verify payment. AI recommendations are catalogue-based rules, not externally hosted LLM inference. No persistent customer data is stored in a database.
+
+## Start locally (Windows PowerShell)
+
+Install Node.js 20+ first. In the **repository root**, not the obsolete `backend` directory:
 
 ```powershell
+cd "C:\Users\HARSHA NANDI\OneDrive\Desktop\react\merrymart-ai"
 git pull origin main
 npm install
 npm --prefix frontend install
-Copy-Item .env.example .env
-```
-
-Edit **root `.env`** and set the real `MONGODB_URI` from your MongoDB Atlas database connection plus a strong random `JWT_SECRET` of at least 24 characters. Atlas must allow connections from your computer's IP address, and you need a database user. Never share your connection string or commit `.env`.
-
-```powershell
 npm run dev
 ```
 
-This starts **both** servers from one terminal:
-- React (Vite): http://localhost:5173
-- Express API: http://localhost:8000/api/health
-- Vite proxies `/api` to Express. Your browser **does not need a separate VITE_API_URL**.
-- First startup seeds the 40-product catalogue without overwriting existing records.
+That's it! **No `.env` required locally**, and no MongoDB connection string is needed. Optional environment settings are documented in `.env.example`.
 
-Stop servers with `Ctrl+C`.
+- React development page: http://localhost:5173
+- Express API health: http://localhost:8000/api/health
+- Vite automatically proxies `/api` to Express.
 
-## Production single-service hosting (Render recommended)
-Deploy this same GitHub repo as a **Node web service**, not as a static-only Vercel frontend:
-- Build command: `npm install && npm run build`
-- Start command: `npm start`
-- Health endpoint: `/api/health`
-- Root directory: repository root
-- Environment variables: `MONGODB_URI` (Atlas), `JWT_SECRET`, `NODE_ENV=production`, optional `UPI_MERCHANT_VPA` and `UPI_MERCHANT_NAME`.
-- `PORT` is supplied by the hosting service.
-- A sample `render.yaml` is included.
-- Express serves `frontend/dist` and the API on **one URL**, eliminating cross-host/localhost API confusion.
+The health response reports `"database":"none"`. Products should appear immediately after Node starts. To reset demo data, restart the Node process.
 
-The included server is a standard always-on Node process. It is **not** a Vercel serverless function; for a single Vercel project, a separate serverless adaptation would be required. For this project, deploy the entire MERN app together as one Node web service.
+If an old Python/FastAPI server still uses port 8000, stop it before launching this version.
 
-## Demo workflow
-1. Register and log in.
-2. Shop the catalogue, add products, change quantities, and save wishlists.
-3. Ask the assistant for gifts under ₹2,000.
-4. Try **AI Gift Studio** to build a bundle for a recipient.
-5. In Cart, use **Budget Guardian** to suggest lower-priced same-category products.
-6. Checkout, apply **MERRY10**, enter a valid six-digit Indian PIN code.
-7. Choose **QR** for a non-payment demo QR, or demo cash on delivery.
-8. Open order history; admin can review inventory and orders.
+## Tests and build
 
-## Administrator access
-All users register as non-admin. For a trusted demo database you control, promote your account manually using MongoDB Atlas's document editor: find your user in the `users` collection and set `is_admin: true`, then sign out/in. **Never add a public 'become admin' route.**
-
-## Tests
 ```powershell
 npm test
 npm run build
 ```
-`npm test` tests the deterministic gift recommendations and budget calculations; it does not replace an end-to-end API integration suite. Check `/api/health` after MongoDB connects. Test checkout with two browser sessions and real database transactions before the hackathon.
 
-## Security and known limitations
-- Prices and discounts are calculated on the server. Checkout stock updates, order creation and cart deletion run in a MongoDB transaction (requires replica set).
-- Passwords are hashed and JWTs expire after seven days.
-- Rate limiting protects login and registration.
-- This is a hackathon demo, not a production payment platform. It does **not** have verified payment gateway webhooks, refunds, automated restocking after cancellation, delivery tracking, or full production monitoring.
-- Product images are referenced from Unsplash and require internet.
-- AI recommendation and bundle engines are explainable catalogue-based algorithms. They do not pretend to be an LLM. The previous optional Python LLM enhancement has not been ported to this Node version; an LLM provider can be added server-side later.
-- MongoDB Atlas credentials, JWT secrets, and optional UPI account information belong **only** in root `.env` or your hosting provider's secret settings.
+## Deploy together as one service (Render)
 
-## Troubleshooting
-- **Backend unavailable:** `npm run dev` must show both Express and Vite running. Express will exit with a clear error if `MONGODB_URI` or `JWT_SECRET` is missing.
-- **Mongo connection timeout:** check Atlas connection string, database user, network rules and DNS.
-- **Port 8000 already in use:** stop the old FastAPI process before starting Node. Use `netstat -ano | findstr :8000`, inspect the PID, and only stop a known obsolete process.
-- **localhost:8000 returns Not Found:** use `http://localhost:8000/api/health`. In development the frontend is at `http://localhost:5173`; in production both are on the same URL.
-- **Vite shows products but checkout fails:** verify MongoDB Atlas supports transactions, and review the Express terminal error.
+Use this GitHub repository as a **Node web service**:
+- Build command: `npm install && npm run build`
+- Start command: `npm start`
+- Health check: `/api/health`
+- Environment: `NODE_ENV=production` and a long random `JWT_SECRET`
+- A `render.yaml` template is included.
+
+The Express server serves both `frontend/dist` and `/api` from the same host. This is easier than deploying Vite alone to Vercel while the Express API runs elsewhere.
+
+**Hosting note:** Render restarts/redeploys erase all demo accounts and orders; single-process deployment only. This deliberately trades persistence for zero database setup.
+
+## Admin mode
+
+Registration creates non-admin accounts. This demo does not expose a public admin promotion endpoint. Admin routes remain protected; no default admin password is provisioned. If you need to demonstrate admin screens, add a secure, temporary development-only bootstrap flow rather than making every user an administrator.
+
+## Common errors
+
+- **`concurrently` is not recognized:** run `npm install` in the root directory.
+- **`ECONNREFUSED 127.0.0.1:8000`:** the Node server did not start or the port is already taken; run `npm run dev:api` to see the exact error.
+- **Port 8000 busy:** stop your old Uvicorn/Python process and run `npm run dev` again.
+- **Backend unavailable:** check http://localhost:8000/api/health and verify you ran `npm run dev` from the root.
+- **Login fails after restart:** register again; demo user accounts exist only in memory.
