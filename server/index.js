@@ -8,7 +8,6 @@ import QRCode from 'qrcode';
 import {randomUUID} from 'node:crypto';
 import path from 'node:path';
 import fs from 'node:fs';
-import {fileURLToPath} from 'node:url';
 import {seedRows,photos,CATS} from './seed.js';
 import {recommend,buildBundles,budgetPlan} from './intelligence.js';
 import {planForGroup,compareGifts} from './gift-lab.js';
@@ -174,7 +173,9 @@ app.get('/api/checkout/payment/:id',auth,wrap(async(req,res)=>{
  if(!o||o.user_id!==req.user.id&&!req.user.is_admin)return fail(res,'Order not found',404);
  res.json(await paymentDetails(o));
 }));
-const dist=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../frontend/dist');
+// Use the working directory in the standalone Node server; avoid import.meta.url
+// because Netlify bundles ESM to CJS and import.meta.url can become undefined.
+const dist=path.resolve(process.cwd(),'frontend/dist');
 if(fs.existsSync(path.join(dist,'index.html'))){
  app.use(express.static(dist,{index:false}));
  app.get(/^(?!\/api(?:\/|$)).*/,(_req,res)=>res.sendFile(path.join(dist,'index.html')));
