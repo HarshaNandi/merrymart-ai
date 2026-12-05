@@ -1,6 +1,6 @@
 import React from 'react';
-import {ArrowRight,Sparkles,Gift,Stars,ShoppingBag,Heart,ShieldCheck,PartyPopper,Clock3,Headphones,Gamepad2,Home,Watch,Flower2} from 'lucide-react';
-const categorySymbols=[Headphones,Watch,Home,Gamepad2,Flower2,Gift,Heart];
+import {ArrowRight,Sparkles,Gift,Stars,ShoppingBag,Heart,ShieldCheck,PartyPopper,Clock3,Headphones,Gamepad2,Home,Watch,Flower2,Snowflake} from 'lucide-react';
+const categorySymbols=[Headphones,Watch,Home,Gamepad2,Flower2,Gift,Heart,Snowflake];
 export default function HomeLanding({products,categories,countdown,onShop,onFinder,onGiftLab,onGiftStudio,ProductGrid}){
  const heroImg='https://images.unsplash.com/photo-1513201099705-a9746e1e201f?w=1200&q=85';
  return <div className="home-scene">
